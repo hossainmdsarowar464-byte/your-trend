@@ -19,14 +19,6 @@
         <span>Home</span>
       </a>
 
-      <a href="account.html" class="yt-nav-item" data-page="account">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="4"></circle>
-          <path d="M4 21a8 8 0 0 1 16 0"></path>
-        </svg>
-        <span>Account</span>
-      </a>
-
       <a href="index.html#products" class="yt-nav-item" data-page="products">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1"></rect>
