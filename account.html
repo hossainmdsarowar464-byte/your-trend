@@ -535,25 +535,7 @@
       }
     }
 
-    onAuthStateChanged(auth, user => {
-      if (!user) {
-        // Return to this exact page after login (including #orders).
-        const nextPage =
-          window.location.pathname +
-          window.location.search +
-          window.location.hash;
-
-        sessionStorage.setItem("yourTrendNextPage", nextPage);
-        const loginUrl = new URL("customer.html", window.location.href);
-        loginUrl.searchParams.set("returnTo", nextPage);
-        window.location.replace(loginUrl.href);
-        return;
-      }
-
-      loadCustomer(user);
-    });
-
-    byId("logoutButton").addEventListener("click", async () => {
+    addEventListenertButton").addEventListener("click", async () => {
       const confirmed = confirm("Are you sure you want to sign out?");
       if (!confirmed) return;
 
