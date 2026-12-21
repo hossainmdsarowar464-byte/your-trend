@@ -30,6 +30,3 @@ function redirectToLogin() {
   window.location.replace(loginUrl.href);
 }
 
-onAuthStateChanged(auth, user => {
-  if (!user) redirectToLogin();
-});
