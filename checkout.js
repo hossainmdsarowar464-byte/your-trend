@@ -695,17 +695,6 @@ const upazila =
 
     const signedInUser = await checkoutAuthReady;
 
-    if (!signedInUser) {
-      msg.innerText = "অর্ডার করতে আগে YOUR TREND অ্যাকাউন্টে লগইন করুন।";
-      msg.style.color = "red";
-      sessionStorage.setItem(
-        "yourTrendNextPage",
-        window.location.pathname + window.location.search + window.location.hash
-      );
-      window.location.replace("customer.html");
-      return;
-    }
-
     await addDoc(
       collection(
         db,
