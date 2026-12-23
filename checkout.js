@@ -674,7 +674,7 @@ const upazila =
       "#ff6b00";
 
 
-    const signedInUser = await checkoutAuthReady;
+  
 
     await addDoc(
       collection(
@@ -683,7 +683,7 @@ const upazila =
       ),
       {
 
-        customerUid: signedInUser.uid,
+        customerUid: auth.currentUser ? auth.currentUser.uid : null,
 
         orderId:
           orderId,
