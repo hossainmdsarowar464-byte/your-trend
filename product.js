@@ -579,382 +579,137 @@ function goCheckout() {
 // ======================================
 
 async function orderSelectedProduct() {
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const district = document.getElementById("district").value.trim();
+  const upazila = document.getElementById("upazila").value.trim();
+  const address = document.getElementById("address").value.trim();
 
-  const name =
-    document
-      .getElementById("name")
-      .value
-      .trim();
-
-  const phone =
-    document
-      .getElementById("phone")
-      .value
-      .trim();
-
-  const district =
-    document
-      .getElementById("district")
-      .value
-      .trim();
-
-  const upazila =
-    document
-      .getElementById("upazila")
-      .value
-      .trim();
-
-  const address =
-    document
-      .getElementById("address")
-      .value
-      .trim();
-
-  const deliveryCharge =
-    Number(
-      document
-        .getElementById("deliveryArea")
-        .value
-    );
-
-  const sizeElement =
-    document.getElementById("productSize");
-
-  const size =
-    sizeElement
-      ? sizeElement.value
-      : "";
-
-  const msg =
-    document.getElementById("msg");
-
-
-  // ==================================
-  // VALIDATION
-  // ==================================
-
-  if (
-    !name ||
-    !phone ||
-    !district ||
-    !upazila ||
-    !address
-  ) {
-
-    msg.innerText =
-      "⚠️ সব তথ্য পূরণ করুন";
-
-    msg.style.color = "red";
-
-    return;
-  }
-
-
-  if (!size) {
-
-    msg.innerText =
-      "⚠️ Product-এর Size নির্বাচন করুন";
-
-    msg.style.color = "red";
-
-    return;
-  }
-
-
-  // ==================================
-  // ORDER NUMBER
-  // ==================================
-
-  let orderNumber =
-    Number(
-      localStorage.getItem(
-        "yourTrendOrderNumber"
-      )
-    ) || 0;
-
-  orderNumber++;
-
-  localStorage.setItem(
-    "yourTrendOrderNumber",
-    orderNumber
+  const deliveryCharge = Number(
+    document.getElementById("deliveryArea").value
   );
 
+  const size = getSelectedSize();
+  const msg = document.getElementById("msg");
 
-  const orderId =
-    "YOURTREND-" +
-    String(orderNumber).padStart(
-      4,
-      "0"
-    );
+  if (!name || !phone || !district || !upazila || !address) {
+    msg.innerText = "⚠️ সব তথ্য পূরণ করুন";
+    msg.style.color = "red";
+    return;
+  }
 
+  if (!/^(01)[0-9]{9}$/.test(phone)) {
+    msg.innerText = "⚠️ সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন";
+    msg.style.color = "red";
+    return;
+  }
 
-  // ==================================
-  // TRACKING TOKEN
-  // ==================================
-
-  const trackingToken =
-    crypto.randomUUID();
-
-
-  // ==================================
-  // PRODUCT TOTAL
-  // ==================================
+  if (!size) {
+    msg.innerText = "⚠️ Product-এর Size নির্বাচন করুন";
+    msg.style.color = "red";
+    return;
+  }
 
   const productTotal =
-    Number(product.price) *
-    Number(selectedQuantity);
+    Number(product.price) * Number(selectedQuantity);
 
-  const grandTotal =
-    productTotal +
-    deliveryCharge;
+  const grandTotal = productTotal + deliveryCharge;
 
+  const orderNumber =
+    "YOURTREND-" +
+    Date.now().toString().slice(-8);
 
-  // ==================================
-  // ORDER ITEM
-  // ==================================
+  const trackingToken = crypto.randomUUID();
 
-  const orderItems = [
-
-    {
-      id:
-        product.id,
-
-      name:
-        product.name,
-
-      price:
-        Number(product.price),
-
-      quantity:
-        Number(selectedQuantity),
-
-      size:
-        size,
-
-      subtotal:
-        productTotal,
-
-      image:
-        product.images?.[0] ||
-        product.image ||
-        ""
-    }
-
-  ];
-
-
-  // ==================================
-  // WHATSAPP MESSAGE
-  // ==================================
+  const orderItems = [{
+    id: product.id,
+    name: product.name,
+    price: Number(product.price),
+    quantity: Number(selectedQuantity),
+    size: size,
+    subtotal: productTotal,
+    image: product.images?.[0] || product.image || ""
+  }];
 
   const orderText =
-
     "🛍️ YOUR TREND ORDER\n\n" +
+    "🧾 Order ID: " + orderNumber +
+    "\n📦 Product: " + product.name +
+    "\n🔢 Quantity: " + selectedQuantity +
+    "\n📏 Size: " + size +
+    "\n💰 Price: ৳" + product.price +
+    "\n🛍️ Product Total: ৳" + productTotal +
+    "\n🚚 Delivery Charge: ৳" + deliveryCharge +
+    "\n💵 Grand Total: ৳" + grandTotal +
+    "\n💳 Payment: Cash on Delivery" +
+    "\n\n👤 নাম: " + name +
+    "\n📞 ফোন: " + phone +
+    "\n🏙️ জেলা: " + district +
+    "\n🏘️ উপজেলা: " + upazila +
+    "\n📍 ঠিকানা: " + address;
 
-    "🧾 Order ID: " +
-    orderId +
-
-    "\n\n📦 Product: " +
-    product.name +
-
-    "\n🔢 Quantity: " +
-    selectedQuantity +
-
-    "\n📏 Size: " +
-    size +
-
-    "\n💰 Price: ৳" +
-    product.price +
-
-    "\n💵 Subtotal: ৳" +
-    productTotal +
-
-    "\n\n🛍️ Product Total: ৳" +
-    productTotal +
-
-    "\n🚚 Delivery Charge: ৳" +
-    deliveryCharge +
-
-    "\n💰 Grand Total: ৳" +
-    grandTotal +
-
-    "\n💵 Payment: Cash on Delivery" +
-
-    "\n\n👤 নাম: " +
-    name +
-
-    "\n📞 ফোন: " +
-    phone +
-
-    "\n🏙️ জেলা: " +
-    district +
-
-    "\n🏘️ উপজেলা: " +
-    upazila +
-
-    "\n📍 ঠিকানা: " +
-    address;
-
-
-  // ==================================
-  // YOUR TREND WHATSAPP NUMBER
-  // ==================================
-
-  const whatsappNumber =
-    "8801775628710";
-
+  // পরে এখানে নতুন WhatsApp নম্বর বসাব
+  const whatsappNumber = "8801317165717";
 
   const whatsappURL =
-    "https://wa.me/" +
-    whatsappNumber +
-    "?text=" +
-    encodeURIComponent(
-      orderText
-    );
-
-
-  // ==================================
-  // SAVE ORDER TO FIREBASE
-  // ==================================
+    "https://wa.me/" + whatsappNumber +
+    "?text=" + encodeURIComponent(orderText);
 
   try {
-
-    msg.innerText =
-      "⏳ আপনার অর্ডারটি প্রসেস হচ্ছে...";
-
-    msg.style.color =
-      "#ff6b00";
-
-
-    // ==================================
-    // MAIN ORDER
-    // ==================================
+    msg.innerText = "⏳ অর্ডার সংরক্ষণ করা হচ্ছে...";
+    msg.style.color = "#ff6b00";
 
     const currentUser = auth.currentUser;
-await addDoc(
-  collection(db, "orders"),
-  {
-    orderId: orderId,
-    trackingToken: trackingToken,
-customerUid: currentUser.uid,
-customerEmail: currentUser.email || "",
-    // Customer account-এর সঙ্গে order যুক্ত করবে
-    customerUid: currentUser ? currentUser.uid : =,
 
-    
-    customerEmail: currentUser ? currentUser.email : =,
+    const orderData = {
+      orderId: orderNumber,
+      trackingToken: trackingToken,
+      customerUid: currentUser ? currentUser.uid : null,
+      customerEmail: currentUser ? (currentUser.email || "") : "",
+      customerName: name,
+      phone: phone,
+      district: district,
+      upazila: upazila,
+      address: address,
+      items: orderItems,
+      size: size,
+      productTotal: productTotal,
+      deliveryCharge: deliveryCharge,
+      grandTotal: grandTotal,
+      paymentMethod: "Cash on Delivery",
+      status: "Pending",
+      createdAt: serverTimestamp()
+    };
 
-    customerName: name,
-    phone: phone,
-    district: district,
-    upazila: upazila,
-    address: address,
+    await addDoc(collection(db, "orders"), orderData);
 
-    items: orderItems,
-    size: size,
-
-    productTotal: productTotal,
-    deliveryCharge: deliveryCharge,
-    grandTotal: grandTotal,
-
-    paymentMethod: "Cash on Delivery",
-    status: "Pending",
-    createdAt: serverTimestamp()
-  }
-);
-
-
-    // ==================================
-    // ORDER TRACKING
-    // ==================================
-
-    try {
-
-      await setDoc(
-        doc(
-          db,
-          "orderTracking",
-          orderId
-        ),
-        {
-
-          orderNumber:
-            orderId,
-
-          status:
-            "Pending"
-
-        }
-      );
-
-    } catch (trackingError) {
-
-      console.error(
-        "Order tracking error:",
-        trackingError
-      );
-
-    }
-
-
-    // ==================================
-    // SUCCESS
-    // ==================================
-
-    msg.innerText =
-      "✅ অর্ডার সফল হয়েছে। WhatsApp খোলা হচ্ছে...";
-
-    msg.style.color =
-      "green";
-
-
-    // ==================================
-    // OPEN WHATSAPP
-    // ==================================
-    // Popup window ব্যবহার করা হচ্ছে না।
-    // তাই popup blocker-এর সমস্যা হবে না।
-    //
-    // WhatsApp App ইনস্টল থাকলে:
-    // → WhatsApp App খোলার চেষ্টা করবে
-    //
-    // App না থাকলে:
-    // → Browser-এর WhatsApp page খুলবে
-    //
-    // WhatsApp আগে খোলা থাকার প্রয়োজন নেই।
-
-    setTimeout(
-      function() {
-
-        window.location.href =
-          whatsappURL;
-
-      },
-      300
+    await setDoc(
+      doc(db, "orderTracking", orderNumber),
+      {
+        orderNumber: orderNumber,
+        trackingToken: trackingToken,
+        status: "Pending"
+      }
     );
 
+    msg.innerText = "✅ অর্ডার তৈরি হয়েছে। WhatsApp খোলা হচ্ছে...";
+    msg.style.color = "green";
+
+    window.location.href = whatsappURL;
 
   } catch (error) {
-
-    console.error(
-      "Direct Order save error:",
-      error
-    );
-
+    console.error("Direct Order Error:", error);
 
     msg.innerText =
-      "❌ Order Save হয়নি: " +
-      error.message;
+      "❌ অর্ডার সংরক্ষণ হয়নি: " + error.message;
 
-    msg.style.color =
-      "red";
-
+    msg.style.color = "red";
   }
-
 }
 
 
-// ======================================
-// DISTRICTS
+  //===============================
+  // DISTRICTS
 // ======================================
 
 const districts = {
