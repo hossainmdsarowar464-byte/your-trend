@@ -815,7 +815,7 @@ address;
     ====================================== */
 
     const whatsappNumber =
-      "8801775628710";
+      "8801317165717";
 
 
     const whatsappURL =
