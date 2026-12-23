@@ -2,9 +2,9 @@ import {
   initializeApp, getApps, getApp
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 
+
 import {
-  getAuth,
-  onAuthStateChanged
+  getAuth
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 import {
