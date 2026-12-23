@@ -685,9 +685,10 @@ const upazila =
 
         customerUid: auth.currentUser ? auth.currentUser.uid : null,
 
-        orderId:
-          orderId,
+        orderId: orderId,
+orderNumber: orderId,
 trackingToken: trackingToken,
+
         customerName:
   name,
 
