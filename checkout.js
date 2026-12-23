@@ -55,26 +55,7 @@ const db =
 
 const auth = getAuth(app);
 
-function waitForSignedInUser() {
-  return new Promise((resolve) => {
-    let unsubscribe = () => {};
-    unsubscribe = onAuthStateChanged(auth, (user) => {
-      unsubscribe();
-      resolve(user || null);
-    });
-  });
-}
 
-// Checkout is an account action. Guests are sent to login and returned here.
-const checkoutAuthReady = waitForSignedInUser();
-checkoutAuthReady.then((user) => {
-  if (user) return;
-  const returnTo = window.location.pathname + window.location.search + window.location.hash;
-  sessionStorage.setItem("yourTrendNextPage", returnTo);
-  const loginUrl = new URL("customer.html", window.location.href);
-  loginUrl.searchParams.set("returnTo", returnTo);
-  window.location.replace(loginUrl.href);
-});
 
 
 /* ======================================
